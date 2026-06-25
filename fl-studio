@@ -1,0 +1,42 @@
+#!/bin/bash
+set -euo pipefail
+CONFIG_PATH="$HOME/.config/fl-studio-rc"
+if [ ! -f "$CONFIG_PATH" ]; then
+    echo "fl-studio-rc not found. Please run flstudio-installer.sh first." >&2
+    exit 1
+fi
+. "$CONFIG_PATH" 2>/dev/null || true
+export FL_PATH="${FL_PATH:-$HOME/.local/share/fl-studio}"
+export WINEPREFIX="${WINEPREFIX:-$FL_PATH/prefix}"
+export WINEARCH="${WINEARCH:-win64}"
+export WINEDLLOVERRIDES="mscoree=d"
+
+if [ -z "${WINEPREFIX:-}" ]; then
+    echo "WINEPREFIX not set in $CONFIG_PATH" >&2
+    exit 1
+fi
+
+TARGET_EXE="$WINEPREFIX/drive_c/Program Files/Image-Line/FL Studio/FL64.exe"
+if [ ! -f "$TARGET_EXE" ]; then
+    TARGET_EXE=$(find "$WINEPREFIX/drive_c" -type f \( -iname 'FL64.exe' -o -iname 'FL.exe' \) 2>/dev/null | head -n 1 || true)
+fi
+if [ -z "$TARGET_EXE" ] || [ ! -f "$TARGET_EXE" ]; then
+    echo "FL Studio executable not found in $WINEPREFIX" >&2
+    exit 1
+fi
+
+echo "Starting FL Studio..."
+echo "Configured audio mode: ${AUDIO_LABEL:-PipeWire / PulseAudio}"
+case "${AUDIO_MODE:-pulse}" in
+    jack)
+        echo "Tip: ensure PipeWire-JACK or JACK is running before low-latency work."
+        ;;
+    alsa)
+        echo "Tip: ALSA mode is an advanced fallback; configure it inside FL Studio if needed."
+        ;;
+    *)
+        echo "Tip: PipeWire / PulseAudio is the easiest default on modern Linux desktops."
+        ;;
+esac
+cd "$(dirname "$TARGET_EXE")"
+exec wine "$TARGET_EXE" "$@"
