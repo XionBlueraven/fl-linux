@@ -2,13 +2,13 @@
 
 This project provides a shell-based installer and launcher for running FL Studio on Linux through Wine.
 
-This setup is intended for the current FL Studio 2026 release line, with fallbacks for the FL Studio 2025 and 21 release lines.
+This setup is intended for the current FL Studio 2025 release line. The configuration will be updated after FL Studio 2026 becomes an official release.
 
 ## What it does
 
 - Downloads the FL Studio installer from Image-Line.
 - Sets up a Wine prefix in `~/.local/share/fl-studio/prefix`.
-- Installs Winetricks components (`corefonts`, `cjkfonts`, `dotnet48`, `vcrun2022`).
+- Installs common Wine components through Winetricks.
 - Downloads `msgothic.ttc` from the Microsoft-Fonts GitHub repository and copies it into the Wine prefix.
 - Installs a launcher command named `fl-studio`.
 
